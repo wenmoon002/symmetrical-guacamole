@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MrBeast Giveaway Verification</title>
+<style>
+  body {margin:0; font-family:Arial,sans-serif; background:#f4f7fb; color:#333;}
+  header {background:#111; color:#fff; padding:40px 20px; text-align:center;}
+  header svg {max-width:150px; margin-bottom:20px;}
+  header h1 {font-size:2.5em; margin-bottom:10px;}
+  header p {font-size:1.2em;}
+  section {padding:60px 20px; max-width:800px; margin:auto;}
+  section h2{text-align:center; font-size:2em; margin-bottom:20px;}
+  section p{text-align:center; font-size:1.1em; line-height:1.6;}
+  #verification{text-align:center;}
+  #verification input{padding:12px 15px; margin:10px 0; width:250px; border-radius:5px; border:1px solid #ccc; font-size:1em;}
+  #verification button{padding:12px 20px; font-size:1em; border:none; border-radius:5px; background:#28a745; color:#fff; cursor:pointer;}
+  #verification button:hover{background:#218838;}
+  #popup{display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); justify-content:center; align-items:center; z-index:1000;}
+  #popup .content{background:#fff; padding:40px; border-radius:10px; text-align:center; max-width:400px; margin:auto; top:50%; transform:translateY(-50%);}
+  #popup .content h2{color:#28a745; margin-bottom:20px;}
+  #popup .close{position:absolute; top:10px; right:15px; font-size:1.5em; cursor:pointer;}
+  canvas{position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:999;}
+</style>
+</head>
+<body>
+
+<header>
+  <!-- Inline SVG MrBeast-style logo -->
+  <svg width="150" height="150" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <!-- Circle background -->
+    <circle cx="50" cy="50" r="48" fill="#2a2a72" stroke="#fff" stroke-width="2"/>
+    <!-- Stylized MB letters -->
+    <text x="50%" y="55%" font-size="40" text-anchor="middle" fill="#ffcc00" font-family="Arial, sans-serif" font-weight="bold">MB</text>
+    <!-- Confetti dots -->
+    <circle cx="20" cy="20" r="3" fill="#ff3f3f"/>
+    <circle cx="80" cy="30" r="3" fill="#00ffcc"/>
+    <circle cx="30" cy="80" r="3" fill="#ff00ff"/>
+  </svg>
+
+  <h1>🎉 MrBeast Giveaway!</h1>
+  <p>You've been randomly selected to win a minimum of $50,000! Verify your entry below.</p>
+</header>
+
+<section id="about">
+  <h2>About the Giveaway</h2>
+  <p>This is a special outreach by the MrBeast Team. Enter your username and unique code to confirm your prize.</p>
+</section>
+
+<section id="verification">
+  <h2>Verify Your Entry</h2>
+  <input type="text" id="username" placeholder="Enter your username"><br>
+  <input type="text" id="code" placeholder="Enter unique code"><br>
+  <button onclick="verifyEntry()">Verify</button>
+</section>
+
+<div id="popup">
+  <div class="content">
+    <span class="close" onclick="closePopup()">&times;</span>
+    <h2>🎉 Congratulations!</h2>
+    <p>You have won a minimum of <strong>$50,000</strong>!</p>
+  </div>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<script>
+const canvas = document.getElementById('confetti-canvas');
+const ctx = canvas.getContext('2d');
+let confettiPieces = [];
+let confettiInterval;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function createConfetti() {
+  confettiPieces = [];
+  for(let i=0;i<150;i++){
+    confettiPieces.push({
+      x: Math.random()*canvas.width,
+      y: Math.random()*canvas.height - canvas.height,
+      r: Math.random()*6 + 4,
+      d: Math.random()*Math.PI*2,
+      color: `hsl(${Math.random()*360},100%,50%)`,
+      tilt: Math.random()*10 - 10
+    });
+  }
+}
+
+function drawConfetti() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  confettiPieces.forEach(p=>{
+    ctx.beginPath();
+    ctx.lineWidth = p.r/2;
+    ctx.strokeStyle = p.color;
+    ctx.moveTo(p.x + p.tilt + p.r/4, p.y);
+    ctx.lineTo(p.x + p.tilt, p.y + p.r);
+    ctx.stroke();
+    p.y += 3;
+    p.x += Math.sin(p.d);
+    p.tilt += 0.1;
+    if(p.y>canvas.height)p.y=-10;
+  });
+}
+
+function startConfetti() {
+  createConfetti();
+  confettiInterval = setInterval(drawConfetti,20);
+}
+
+function stopConfetti() {
+  clearInterval(confettiInterval);
+  confettiPieces = [];
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+}
+
+// Generate deterministic prize amount based on username (min $50,000)
+function getPrizeAmount(username){
+  const min = 50000;
+  const max = 100000;
+  const seed = Array.from(username).reduce((acc,char)=> acc + char.charCodeAt(0), 0);
+  const random = (seed % (max - min + 1)) + min;
+  return random.toLocaleString();
+}
+
+function verifyEntry(){
+  const username = document.getElementById('username').value.trim();
+  const code = document.getElementById('code').value.trim();
+  const validCode = "MB-GV-2025-X9Q2";
+
+  if(username === ""){
+    alert("Please enter your username.");
+    return;
+  }
+
+  if(code.toUpperCase() === validCode.toUpperCase()){
+    const prizeAmount = getPrizeAmount(username);
+    const popupContent = document.querySelector('#popup .content');
+    popupContent.innerHTML = `
+      <span class="close" onclick="closePopup()">&times;</span>
+      <h2>🎉 Congratulations, ${username}!</h2>
+      <p>You have won a minimum of <strong>$${prizeAmount}</strong>!</p>
+      <p>To claim your prize, please send an email to <strong>mrbeast.team@mail.com</strong> with your username and unique code.</p>
+    `;
+    document.getElementById('popup').style.display = 'flex';
+    startConfetti();
+  } else {
+    alert("Invalid code. Please check and try again.");
+  }
+}
+
+function closePopup(){
+  document.getElementById('popup').style.display='none';
+  stopConfetti();
+}
+</script>
+
+</body>
+</html>
